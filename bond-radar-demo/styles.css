@@ -242,7 +242,7 @@ body {
     100% { background-color: transparent; }
 }
 
-.table-row.flash-update {
+tr.flash-update {
     animation: flash-update 0.8s ease-out;
 }
 
