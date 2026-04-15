@@ -11,6 +11,34 @@
     --text-secondary: hsl(220, 10%, 40%);
     --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
     --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.12);
+    --table-row-hover: rgba(33, 150, 243, 0.06);
+    --table-selected: rgba(42, 82, 152, 0.1);
+    --table-border: rgba(0, 0, 0, 0.04);
+    --table-header-border: rgba(0, 0, 0, 0.08);
+    --card-border: rgba(255, 255, 255, 0.5);
+    --input-bg: var(--card-bg);
+    --chart-grid: rgba(0, 0, 0, 0.04);
+    --chart-text: #9ca3af;
+}
+
+:root.dark-theme {
+    --bg-primary: #0f1117;
+    --card-bg: #1a1d27;
+    --text-main: #e8eaed;
+    --accent: #60a5fa;
+    --success: #34d399;
+    --border-color: #2d3142;
+    --text-secondary: #8b8fa3;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+    --table-row-hover: rgba(96, 165, 250, 0.08);
+    --table-selected: rgba(96, 165, 250, 0.12);
+    --table-border: rgba(255, 255, 255, 0.06);
+    --table-header-border: rgba(255, 255, 255, 0.1);
+    --card-border: rgba(255, 255, 255, 0.08);
+    --input-bg: #1a1d27;
+    --chart-grid: rgba(255, 255, 255, 0.06);
+    --chart-text: #8b8fa3;
 }
 
 /* Reset and Base Styles */
@@ -53,10 +81,6 @@ body {
     flex: 1;
 }
 
-.header-right {
-    flex-shrink: 0;
-}
-
 .header-title {
     font-size: 36px;
     font-weight: 700;
@@ -93,18 +117,17 @@ body {
 .kpi-card {
     background: var(--card-bg);
     backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.5);
+    border: 1px solid var(--card-border);
     border-radius: 12px;
     padding: 24px 20px;
     text-align: center;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    box-shadow: var(--shadow-md);
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .kpi-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
-    background: rgba(255, 255, 255, 0.85);
+    box-shadow: var(--shadow-md);
 }
 
 .kpi-title {
@@ -144,7 +167,7 @@ body {
     padding: 10px 14px;
     border: 1px solid var(--border-color);
     border-radius: 8px;
-    background: var(--card-bg);
+    background: var(--input-bg);
     backdrop-filter: blur(10px);
     color: var(--text-main);
     font-family: 'Outfit', system-ui, sans-serif;
@@ -160,7 +183,6 @@ body {
 
 .filter-search:hover {
     border-color: var(--accent);
-    background: rgba(255, 255, 255, 0.9);
 }
 
 .filter-search:focus {
@@ -175,7 +197,7 @@ body {
     padding: 10px 14px;
     border: 1px solid var(--border-color);
     border-radius: 8px;
-    background: var(--card-bg);
+    background: var(--input-bg);
     backdrop-filter: blur(10px);
     color: var(--text-main);
     font-family: 'Outfit', system-ui, sans-serif;
@@ -187,7 +209,6 @@ body {
 
 .filter-select:hover {
     border-color: var(--accent);
-    background: rgba(255, 255, 255, 0.9);
 }
 
 .filter-select:focus {
@@ -196,12 +217,17 @@ body {
     box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
 }
 
+.filter-select option {
+    background: var(--card-bg);
+    color: var(--text-main);
+}
+
 /* Reset Button */
 .reset-btn {
     padding: 10px 20px;
     border: 1px solid var(--border-color);
     border-radius: 8px;
-    background: var(--card-bg);
+    background: var(--input-bg);
     backdrop-filter: blur(10px);
     color: var(--text-secondary);
     font-family: 'Outfit', system-ui, sans-serif;
@@ -230,7 +256,7 @@ body {
     margin: 0 auto;
     padding: 28px 20px;
     display: grid;
-    grid-template-columns: 60% 1fr;
+    grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
     gap: 28px;
 }
 
@@ -244,10 +270,11 @@ body {
 .table-section {
     background: var(--card-bg);
     backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.5);
+    border: 1px solid var(--card-border);
     border-radius: 12px;
     padding: 24px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    box-shadow: var(--shadow-md);
+    min-width: 0;
 }
 
 .section-title {
@@ -262,26 +289,41 @@ body {
     width: 100%;
     border-collapse: collapse;
     font-size: 14px;
+    table-layout: fixed;
 }
 
 .bonds-table thead {
-    border-bottom: 2px solid rgba(0, 0, 0, 0.08);
+    border-bottom: 2px solid var(--table-header-border);
 }
 
 .bonds-table th {
-    padding: 14px 12px;
+    padding: 14px 10px;
     text-align: left;
     font-weight: 600;
     color: var(--text-secondary);
     text-transform: uppercase;
     font-size: 11px;
     letter-spacing: 0.6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
+/* Column widths */
+.bonds-table th:nth-child(1) { width: 28%; }  /* Issuer */
+.bonds-table th:nth-child(2) { width: 12%; }  /* Type */
+.bonds-table th:nth-child(3) { width: 14%; }  /* YTM */
+.bonds-table th:nth-child(4) { width: 16%; }  /* Liquidity */
+.bonds-table th:nth-child(5) { width: 18%; }  /* Signal */
+.bonds-table th:nth-child(6) { width: 12%; }  /* Score */
+
 .bonds-table td {
-    padding: 14px 12px;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+    padding: 14px 10px;
+    border-bottom: 1px solid var(--table-border);
     color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .bonds-table tbody tr {
@@ -290,7 +332,7 @@ body {
 }
 
 .bonds-table tbody tr:hover {
-    background-color: rgba(33, 150, 243, 0.06);
+    background-color: var(--table-row-hover);
 }
 
 .bonds-table tbody tr:last-child td {
@@ -298,7 +340,7 @@ body {
 }
 
 @keyframes flash-update {
-    0% { background-color: rgba(255, 193, 7, 0.3); }
+    0% { background-color: rgba(96, 165, 250, 0.3); }
     100% { background-color: transparent; }
 }
 
@@ -307,13 +349,6 @@ tr.flash-update {
 }
 
 /* Table Cell Styles */
-.cell-ticker {
-    font-weight: 600;
-    font-family: 'SF Mono', 'Fira Code', monospace;
-    font-size: 13px;
-    letter-spacing: 0.3px;
-}
-
 .cell-ytm {
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -323,10 +358,9 @@ tr.flash-update {
     font-size: 13px;
 }
 
-/* Sparkline Canvas */
-.sparkline-canvas {
-    display: block;
-    vertical-align: middle;
+/* Cell overflow handling for specific columns */
+.bonds-table td:nth-child(5) {
+    max-width: 0;
 }
 
 /* Type Badge */
@@ -409,8 +443,8 @@ tr.flash-update {
 
 /* Selected Row */
 .bonds-table tbody tr.selected {
-    background-color: rgba(42, 82, 152, 0.1);
-    border-left: 3px solid #2a5298;
+    background-color: var(--table-selected);
+    border-left: 3px solid var(--accent);
 }
 
 .bonds-table tbody tr.selected td:first-child {
@@ -479,10 +513,10 @@ tr.flash-update {
 .detail-card {
     background: var(--card-bg);
     backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.5);
+    border: 1px solid var(--card-border);
     border-radius: 12px;
     padding: 24px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    box-shadow: var(--shadow-md);
 }
 
 .detail-title {
@@ -498,7 +532,7 @@ tr.flash-update {
     justify-content: space-between;
     align-items: center;
     padding: 10px 0;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    border-bottom: 1px solid var(--table-border);
     font-size: 13px;
 }
 
@@ -547,7 +581,7 @@ tr.flash-update {
     height: 200px;
     margin-top: 16px;
     padding-top: 12px;
-    border-top: 1px solid rgba(0, 0, 0, 0.06);
+    border-top: 1px solid var(--table-border);
 }
 
 #bond-chart {
@@ -564,7 +598,7 @@ tr.flash-update {
     border-left: 4px solid var(--accent);
     border-radius: 12px;
     padding: 20px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    box-shadow: var(--shadow-md);
 }
 
 .note-text {
@@ -606,7 +640,7 @@ tr.flash-update {
     padding: 8px 16px;
     border: 1px solid var(--border-color);
     border-radius: 8px;
-    background: var(--card-bg);
+    background: var(--input-bg);
     color: var(--text-secondary);
     font-family: 'Outfit', system-ui, sans-serif;
     font-size: 13px;
@@ -638,28 +672,57 @@ tr.flash-update {
     padding: 24px 12px;
     font-size: 13px;
     color: var(--text-secondary);
-    border-top: 1px solid rgba(0, 0, 0, 0.06);
+    border-top: 1px solid var(--table-border);
     margin-top: 16px;
+}
+
+/* ============================================
+   THEME TOGGLE BUTTON
+   ============================================ */
+.theme-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    background: var(--input-bg);
+    color: var(--text-secondary);
+    font-size: 18px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-left: 12px;
+}
+
+.theme-toggle:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--card-bg);
+}
+
+.theme-toggle:active {
+    transform: scale(0.95);
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
 }
 
 /* ============================================
    RESPONSIVE DESIGN (DESKTOP-FIRST)
    ============================================ */
 
-/* Tablets & Small Desktops */
+/* Large Desktops */
+@media (max-width: 1400px) {
+}
+
+/* Desktop */
 @media (max-width: 1200px) {
     .content-wrapper {
-        grid-template-columns: 1fr;
-    }
-
-    .detail-panel {
-        position: static;
-        top: auto;
-    }
-
-    .market-snapshot {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 16px;
+        grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
     }
 }
 

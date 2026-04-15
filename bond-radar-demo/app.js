@@ -8,8 +8,62 @@ let selectedBond = null;
 let chartInstance = null;
 let currentSort = { col: 'score', dir: 'desc' };
 
+// Theme management
+function getStoredTheme() {
+    return localStorage.getItem('theme');
+}
+
+function setStoredTheme(theme) {
+    localStorage.setItem('theme', theme);
+}
+
+function isDarkTheme() {
+    return document.documentElement.classList.contains('dark-theme');
+}
+
+function applyTheme(dark) {
+    if (dark) {
+        document.documentElement.classList.add('dark-theme');
+    } else {
+        document.documentElement.classList.remove('dark-theme');
+    }
+    updateThemeIcon();
+    updateChartTheme();
+}
+
+function toggleTheme() {
+    const newDark = !isDarkTheme();
+    applyTheme(newDark);
+    setStoredTheme(newDark ? 'dark' : 'light');
+}
+
+function updateThemeIcon() {
+    const icon = document.querySelector('.theme-icon');
+    if (icon) {
+        icon.textContent = isDarkTheme() ? '◑' : '◐';
+    }
+}
+
+function initTheme() {
+    const stored = getStoredTheme();
+    if (stored) {
+        applyTheme(stored === 'dark');
+        return;
+    }
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(prefersDark);
+}
+
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    if (!getStoredTheme()) {
+        applyTheme(e.matches);
+    }
+});
+
 // Initialize the app
 async function init() {
+    initTheme();
+
     try {
         // Fetch data from JSON files
         const [bondsResponse, timeseriesResponse, summaryResponse] = await Promise.all([
@@ -158,31 +212,33 @@ function renderTable(bonds) {
             row.classList.add('selected');
         }
 
-        // Cell 0: Ticker
-        const tdTicker = row.insertCell();
-        tdTicker.className = 'cell-ticker';
-        tdTicker.textContent = bond.ticker;
-
-        // Cell 1: Issuer
+        // Cell 0: Issuer
         const tdIssuer = row.insertCell();
         tdIssuer.textContent = bond.issuer;
+        tdIssuer.title = bond.issuer;
 
-        // Cell 2: Type badge
+        // Cell 1: Type badge
         const tdType = row.insertCell();
         const typeClassMap = {
             'корпоративные': 'corporate',
             'офз': 'ofz',
             'муниципальные': 'municipal'
         };
+        const typeAbbrevMap = {
+            'корпоративные': 'Корп.',
+            'офз': 'ОФЗ',
+            'муниципальные': 'Мун.'
+        };
         const typeClass = typeClassMap[bond.type.toLowerCase()] || bond.type.toLowerCase();
-        tdType.innerHTML = `<span class="type-badge type-${typeClass}">${bond.type}</span>`;
+        const typeAbbrev = typeAbbrevMap[bond.type.toLowerCase()] || bond.type;
+        tdType.innerHTML = `<span class="type-badge type-${typeClass}">${typeAbbrev}</span>`;
 
-        // Cell 3: YTM
+        // Cell 2: YTM
         const tdYtm = row.insertCell();
         tdYtm.className = 'cell-ytm';
         tdYtm.textContent = `${bond.ytm.toFixed(2)}%`;
 
-        // Cell 4: Liquidity badge
+        // Cell 3: Liquidity badge
         const tdLiq = row.insertCell();
         const liquidityClassMap = {
             'высокая': 'high',
@@ -192,20 +248,13 @@ function renderTable(bonds) {
         const liquidityClass = liquidityClassMap[bond.liquidity.toLowerCase()] || bond.liquidity.toLowerCase();
         tdLiq.innerHTML = `<span class="liquidity-badge liquidity-${liquidityClass}">${bond.liquidity}</span>`;
 
-        // Cell 5: Signal
+        // Cell 4: Signal
         const tdSignal = row.insertCell();
         tdSignal.className = 'cell-signal';
         tdSignal.textContent = bond.signal;
+        tdSignal.title = bond.signal;
 
-        // Cell 6: Sparkline
-        const tdSparkline = row.insertCell();
-        const canvas = document.createElement('canvas');
-        canvas.className = 'sparkline-canvas';
-        canvas.width = 80;
-        canvas.height = 28;
-        tdSparkline.appendChild(canvas);
-
-        // Cell 7: Score
+        // Cell 5: Score
         const tdScore = row.insertCell();
         const scoreSpan = document.createElement('span');
         scoreSpan.className = 'score-pill';
@@ -229,9 +278,6 @@ function renderTable(bonds) {
         });
 
         tbody.appendChild(row);
-
-        // Draw sparkline after row is in DOM
-        drawRowSparkline(canvas, bond);
     });
 
     updateSortIcons();
@@ -243,70 +289,6 @@ function getScoreTooltip(score) {
     if (score >= 70) return 'Interesting candidate';
     if (score >= 50) return 'Watchlist';
     return 'Low priority';
-}
-
-// Draw sparkline on canvas element
-function drawRowSparkline(canvas, bond) {
-    const data = bond.sparklineData;
-    if (!data || data.length === 0) return;
-
-    const ctx = canvas.getContext('2d');
-    const width = canvas.width;
-    const height = canvas.height;
-    const padding = 2;
-
-    const min = Math.min(...data);
-    const max = Math.max(...data);
-    const range = max - min || 1;
-
-    // Determine color based on trend
-    const isUp = data[data.length - 1] >= data[0];
-    const lineColor = isUp ? '#14b8a6' : '#ef4444';
-    const fillColor = isUp ? 'rgba(20, 184, 166, 0.15)' : 'rgba(239, 68, 68, 0.1)';
-
-    // Clear canvas
-    ctx.clearRect(0, 0, width, height);
-
-    // Build path points
-    const points = data.map((val, i) => ({
-        x: padding + (i / (data.length - 1)) * (width - padding * 2),
-        y: padding + (1 - (val - min) / range) * (height - padding * 2)
-    }));
-
-    // Draw filled area
-    ctx.beginPath();
-    ctx.moveTo(points[0].x, points[0].y);
-    for (let i = 1; i < points.length; i++) {
-        const xc = (points[i].x + points[i - 1].x) / 2;
-        const yc = (points[i].y + points[i - 1].y) / 2;
-        ctx.quadraticCurveTo(points[i - 1].x, points[i - 1].y, xc, yc);
-    }
-    ctx.lineTo(points[points.length - 1].x, points[points.length - 1].y);
-    ctx.lineTo(points[points.length - 1].x, height);
-    ctx.lineTo(points[0].x, height);
-    ctx.closePath();
-    ctx.fillStyle = fillColor;
-    ctx.fill();
-
-    // Draw line
-    ctx.beginPath();
-    ctx.moveTo(points[0].x, points[0].y);
-    for (let i = 1; i < points.length; i++) {
-        const xc = (points[i].x + points[i - 1].x) / 2;
-        const yc = (points[i].y + points[i - 1].y) / 2;
-        ctx.quadraticCurveTo(points[i - 1].x, points[i - 1].y, xc, yc);
-    }
-    ctx.lineTo(points[points.length - 1].x, points[points.length - 1].y);
-    ctx.strokeStyle = lineColor;
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-    // Draw endpoint dot
-    const last = points[points.length - 1];
-    ctx.beginPath();
-    ctx.arc(last.x, last.y, 2, 0, Math.PI * 2);
-    ctx.fillStyle = lineColor;
-    ctx.fill();
 }
 
 // Render bond detail panel
@@ -401,10 +383,10 @@ function renderChart(ticker) {
     const labels = data.map(d => d.date);
     const prices = data.map(d => d.price);
 
-    // Create gradient fill
+    const chartColors = getChartColors();
     const gradient = ctx.createLinearGradient(0, 0, 0, 200);
-    gradient.addColorStop(0, 'rgba(42, 82, 152, 0.25)');
-    gradient.addColorStop(1, 'rgba(42, 82, 152, 0.02)');
+    gradient.addColorStop(0, chartColors.gradientStart);
+    gradient.addColorStop(1, chartColors.gradientEnd);
 
     chartInstance = new Chart(ctx, {
         type: 'line',
@@ -414,13 +396,13 @@ function renderChart(ticker) {
                 {
                     label: 'Price',
                     data: prices,
-                    borderColor: '#2a5298',
+                    borderColor: chartColors.border,
                     backgroundColor: gradient,
                     borderWidth: 2,
                     fill: true,
                     tension: 0.4,
                     pointRadius: 3,
-                    pointBackgroundColor: '#2a5298',
+                    pointBackgroundColor: chartColors.border,
                     pointBorderColor: '#ffffff',
                     pointBorderWidth: 2,
                     pointHoverRadius: 5
@@ -435,7 +417,7 @@ function renderChart(ticker) {
                     display: false
                 },
                 tooltip: {
-                    backgroundColor: 'rgba(30, 30, 50, 0.9)',
+                    backgroundColor: chartColors.tooltipBg,
                     titleFont: { family: "'Outfit', sans-serif", size: 12 },
                     bodyFont: { family: "'Outfit', sans-serif", size: 12 },
                     padding: 10,
@@ -450,17 +432,17 @@ function renderChart(ticker) {
                 y: {
                     beginAtZero: false,
                     ticks: {
-                        color: '#9ca3af',
+                        color: chartColors.ticks,
                         font: { size: 10 }
                     },
                     grid: {
-                        color: 'rgba(0, 0, 0, 0.04)',
+                        color: chartColors.grid,
                         drawBorder: false
                     }
                 },
                 x: {
                     ticks: {
-                        color: '#9ca3af',
+                        color: chartColors.ticks,
                         font: { size: 10 },
                         maxTicksLimit: 6
                     },
@@ -473,8 +455,46 @@ function renderChart(ticker) {
     });
 }
 
+function getChartColors() {
+    const dark = isDarkTheme();
+    return {
+        border: dark ? '#60a5fa' : '#2a5298',
+        gradientStart: dark ? 'rgba(96, 165, 250, 0.25)' : 'rgba(42, 82, 152, 0.25)',
+        gradientEnd: dark ? 'rgba(96, 165, 250, 0.02)' : 'rgba(42, 82, 152, 0.02)',
+        tooltipBg: dark ? 'rgba(20, 20, 30, 0.95)' : 'rgba(30, 30, 50, 0.9)',
+        ticks: dark ? '#8b8fa3' : '#9ca3af',
+        grid: dark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.04)'
+    };
+}
+
+function updateChartTheme() {
+    if (chartInstance) {
+        const chartColors = getChartColors();
+        chartInstance.options.scales.y.ticks.color = chartColors.ticks;
+        chartInstance.options.scales.y.grid.color = chartColors.grid;
+        chartInstance.options.scales.x.ticks.color = chartColors.ticks;
+        chartInstance.options.plugins.tooltip.backgroundColor = chartColors.tooltipBg;
+        chartInstance.data.datasets[0].borderColor = chartColors.border;
+        chartInstance.data.datasets[0].pointBackgroundColor = chartColors.border;
+
+        const ctx = document.getElementById('detailChart').getContext('2d');
+        const gradient = ctx.createLinearGradient(0, 0, 0, 200);
+        gradient.addColorStop(0, chartColors.gradientStart);
+        gradient.addColorStop(1, chartColors.gradientEnd);
+        chartInstance.data.datasets[0].backgroundColor = gradient;
+
+        chartInstance.update();
+    }
+}
+
 // Attach event listeners
 function attachEventListeners() {
+    // Theme toggle
+    const themeToggle = document.getElementById('themeToggle');
+    if (themeToggle) {
+        themeToggle.addEventListener('click', toggleTheme);
+    }
+
     // Filter dropdowns
     document.getElementById('typeFilter').addEventListener('change', () => {
         filterBonds();
