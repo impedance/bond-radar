@@ -1,0 +1,466 @@
+/* ============================================
+   DESIGN SYSTEM & CSS CUSTOM PROPERTIES
+   ============================================ */
+:root {
+    --bg-primary: hsl(220, 20%, 97%);
+    --card-bg: rgba(255, 255, 255, 0.7);
+    --text-main: hsl(220, 40%, 15%);
+    --accent: hsl(210, 100%, 50%);
+    --success: hsl(150, 80%, 35%);
+    --border-color: hsl(220, 14%, 90%);
+    --text-secondary: hsl(220, 10%, 40%);
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+/* Reset and Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Outfit', Inter, system-ui, sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-main);
+    line-height: 1.6;
+}
+
+/* ============================================
+   HEADER SECTION
+   ============================================ */
+.header {
+    background: var(--bg-primary);
+    border-bottom: 1px solid var(--border-color);
+    padding: 32px 20px;
+}
+
+.header {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 40px;
+}
+
+.header-left {
+    flex: 1;
+}
+
+.header-right {
+    flex-shrink: 0;
+}
+
+.header-title {
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+}
+
+.header-subtitle {
+    font-size: 16px;
+    color: var(--text-secondary);
+    font-weight: 400;
+}
+
+.timestamp {
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-weight: 500;
+    text-align: right;
+}
+
+/* ============================================
+   MARKET SNAPSHOT (KPI CARDS)
+   ============================================ */
+.market-snapshot {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 28px 20px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.kpi-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 12px;
+    padding: 24px 20px;
+    text-align: center;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.kpi-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    background: rgba(255, 255, 255, 0.85);
+}
+
+.kpi-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+}
+
+.kpi-value {
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+}
+
+/* ============================================
+   FILTERS SECTION
+   ============================================ */
+.filters {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 20px;
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.filter-select {
+    flex: 1;
+    min-width: 140px;
+    padding: 10px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    color: var(--text-main);
+    font-family: 'Outfit', system-ui, sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.filter-select:hover {
+    border-color: var(--accent);
+    background: rgba(255, 255, 255, 0.9);
+}
+
+.filter-select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
+}
+
+/* ============================================
+   MAIN CONTENT WRAPPER (2-COLUMN LAYOUT)
+   ============================================ */
+.content-wrapper {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 28px 20px;
+    display: grid;
+    grid-template-columns: 60% 1fr;
+    gap: 28px;
+}
+
+.app-container {
+    min-height: 100vh;
+}
+
+/* ============================================
+   TABLE SECTION (LEFT COLUMN - 60%)
+   ============================================ */
+.table-section {
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+}
+
+.section-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 20px;
+    letter-spacing: -0.3px;
+}
+
+.bonds-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.bonds-table thead {
+    border-bottom: 2px solid rgba(0, 0, 0, 0.08);
+}
+
+.bonds-table th {
+    padding: 14px 12px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.6px;
+}
+
+.bonds-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+    color: var(--text-main);
+}
+
+.bonds-table tbody tr {
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.bonds-table tbody tr:hover {
+    background-color: rgba(33, 150, 243, 0.06);
+}
+
+.bonds-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+@keyframes flash-update {
+    0% { background-color: rgba(255, 193, 7, 0.3); }
+    100% { background-color: transparent; }
+}
+
+.table-row.flash-update {
+    animation: flash-update 0.8s ease-out;
+}
+
+/* ============================================
+   DETAIL PANEL (RIGHT COLUMN - 40%, STICKY)
+   ============================================ */
+.detail-panel {
+    position: sticky;
+    top: 20px;
+    height: fit-content;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* ============================================
+   DETAIL CARD
+   ============================================ */
+.detail-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+}
+
+.detail-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 18px;
+    letter-spacing: -0.2px;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    font-size: 13px;
+}
+
+.detail-row:last-of-type {
+    border-bottom: none;
+}
+
+.detail-label {
+    font-weight: 500;
+    color: var(--text-secondary);
+    flex: 1;
+}
+
+.detail-value {
+    color: var(--text-main);
+    font-weight: 600;
+    text-align: right;
+}
+
+.score-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent), #1565c0);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 12px;
+}
+
+/* Chart Container */
+.chart-container {
+    position: relative;
+    height: 200px;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+#bond-chart {
+    max-height: 200px;
+}
+
+/* ============================================
+   INVESTMENT NOTE CARD
+   ============================================ */
+.investment-note-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(33, 150, 243, 0.2);
+    border-left: 4px solid var(--accent);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+}
+
+.note-text {
+    font-size: 14px;
+    color: var(--text-main);
+    line-height: 1.7;
+    font-weight: 400;
+}
+
+/* ============================================
+   RESPONSIVE DESIGN (DESKTOP-FIRST)
+   ============================================ */
+
+/* Tablets & Small Desktops */
+@media (max-width: 1200px) {
+    .content-wrapper {
+        grid-template-columns: 1fr;
+    }
+
+    .detail-panel {
+        position: static;
+        top: auto;
+    }
+
+    .market-snapshot {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+}
+
+/* Tablets */
+@media (max-width: 768px) {
+    .header {
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .header-title {
+        font-size: 28px;
+    }
+
+    .header-right {
+        width: 100%;
+        text-align: left;
+    }
+
+    .market-snapshot {
+        padding: 20px;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .kpi-card {
+        padding: 16px 12px;
+    }
+
+    .kpi-value {
+        font-size: 24px;
+    }
+
+    .filters {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .filter-select {
+        min-width: auto;
+        width: 100%;
+    }
+
+    .content-wrapper {
+        padding: 16px;
+        gap: 16px;
+    }
+
+    .table-section,
+    .detail-card,
+    .investment-note-card {
+        padding: 16px;
+    }
+
+    .bonds-table {
+        font-size: 12px;
+    }
+
+    .bonds-table th,
+    .bonds-table td {
+        padding: 10px 8px;
+    }
+
+    .detail-row {
+        padding: 8px 0;
+        font-size: 12px;
+    }
+
+    .section-title {
+        font-size: 16px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+    .header-title {
+        font-size: 24px;
+    }
+
+    .market-snapshot {
+        grid-template-columns: 1fr;
+    }
+
+    .bonds-table {
+        font-size: 11px;
+    }
+
+    .bonds-table th,
+    .bonds-table td {
+        padding: 8px 6px;
+    }
+
+    .kpi-value {
+        font-size: 20px;
+    }
+
+    .chart-container {
+        height: 150px;
+    }
+}
