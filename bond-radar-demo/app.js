@@ -85,8 +85,8 @@ function filterBonds() {
 
         // Liquidity filter
         if (liquidityFilter) {
-            if (liquidityFilter === 'High' && bond.liquidity !== 'High') return false;
-            if (liquidityFilter === 'Medium' && bond.liquidity === 'Low') return false;
+            if (liquidityFilter === 'Высокая' && bond.liquidity !== 'Высокая') return false;
+            if (liquidityFilter === 'Средняя' && bond.liquidity === 'Низкая') return false;
         }
 
         // Signal filter
@@ -169,7 +169,13 @@ function renderTable(bonds) {
 
         // Cell 2: Type badge
         const tdType = row.insertCell();
-        tdType.innerHTML = `<span class="type-badge type-${bond.type.toLowerCase()}">${bond.type}</span>`;
+        const typeClassMap = {
+            'корпоративные': 'corporate',
+            'офз': 'ofz',
+            'муниципальные': 'municipal'
+        };
+        const typeClass = typeClassMap[bond.type.toLowerCase()] || bond.type.toLowerCase();
+        tdType.innerHTML = `<span class="type-badge type-${typeClass}">${bond.type}</span>`;
 
         // Cell 3: YTM
         const tdYtm = row.insertCell();
@@ -178,7 +184,13 @@ function renderTable(bonds) {
 
         // Cell 4: Liquidity badge
         const tdLiq = row.insertCell();
-        tdLiq.innerHTML = `<span class="liquidity-badge liquidity-${bond.liquidity.toLowerCase()}">${bond.liquidity}</span>`;
+        const liquidityClassMap = {
+            'высокая': 'high',
+            'средняя': 'medium',
+            'низкая': 'low'
+        };
+        const liquidityClass = liquidityClassMap[bond.liquidity.toLowerCase()] || bond.liquidity.toLowerCase();
+        tdLiq.innerHTML = `<span class="liquidity-badge liquidity-${liquidityClass}">${bond.liquidity}</span>`;
 
         // Cell 5: Signal
         const tdSignal = row.insertCell();
