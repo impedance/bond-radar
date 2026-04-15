@@ -1,174 +1,134 @@
-# Bond Radar Demo - CLAUDE.md
+# CLAUDE.md
 
-## Обзор проекта
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-**Bond Radar Demo** — интерактивная веб-панель для мониторинга облигаций фиксированного дохода на русском рынке. Приложение помогает аналитикам быстро выявлять привлекательные облигации на основе комплексного анализа (yield-to-maturity, ликвидность, relative value). Демонстрирует концепцию быстрого поиска инвестиционных идей в секторе облигаций.
+## Project Overview
 
-## Стек технологий
+**Bond Radar** is a lightweight single-page web dashboard that helps investors quickly identify attractive fixed-income opportunities. The dashboard displays top bond ideas ranked by a composite "Bond Radar Score" that factors in yield attractiveness, liquidity, and relative value.
 
-- **Frontend:** HTML5 + CSS3 (Glassmorphism design) + Vanilla JavaScript (ES6)
-- **Визуализация:** Chart.js для исторических графиков цены/YTM
-- **Дизайн:** CSS Grid/Flexbox, CSS Custom Properties, Google Fonts (Outfit)
-- **Данные:** Статические JSON файлы (bonds, timeseries, market summary)
-- **Запуск:** Локальный HTTP-сервер (Live Server или `npx http-server`)
+This is a **static HTML demo** with fixture data—no backend, no live APIs, no authentication. The goal is to demonstrate the UX and analytical value of a bond screener, not to build a production platform.
 
-## Структура проекта
+**Key principle:** The interface should be understood by a decision-maker in under 60 seconds. It is focused and calm, not overloaded.
+
+## Tech Stack
+
+- **Markup:** HTML5
+- **Styling:** CSS3 (modern SaaS aesthetic)
+- **Logic:** Vanilla JavaScript (ES6+), no framework required
+- **Charts:** Chart.js for small time-series visualizations
+- **Data:** Static JSON fixtures (local files, no external API calls)
+
+## Running Locally
+
+Since the project uses the `fetch()` API to load local JSON files, you need an HTTP server:
+
+```bash
+# Option 1: VS Code Live Server extension
+# Right-click index.html → "Open with Live Server"
+
+# Option 2: Python
+python -m http.server 8000
+
+# Option 3: Node
+npx http-server
+```
+
+Then open `http://localhost:8000/bond-radar-demo/` in a browser.
+
+## Project Structure
 
 ```
 bond-radar-demo/
-├── index.html              # HTML5 структура (header, filters, table, detail panel)
-├── styles.css              # Современный SaaS дизайн (glassmorphism, premium effects)
-├── app.js                  # Основная логика (ES6 module)
+├── index.html          # Single-page markup with 5 main sections
+├── styles.css          # Responsive layout (desktop-first, min-width 1280px)
+├── app.js              # Data fetching, state management, DOM rendering
 └── data/
-    ├── bonds.json          # 30-50 облигаций с параметрами (score, ytm, duration и т.д.)
-    ├── bond_timeseries.json  # Исторические данные цены/YTM для каждого тикера
-    └── market_summary.json   # KPI для хедера (bondsInUniverse, averageYtm, ideasFound)
+    ├── bonds.json      # 30–50 mock bonds with score, YTM, type, liquidity, signal
+    ├── bond_timeseries.json  # 10–20 historical price/YTM points per bond
+    └── market_summary.json   # 4 KPI values for the header
 ```
 
-## Ключевые компоненты UI
+## High-Level Architecture
 
-### 1. **Header**
-- Заголовок "Bond Radar" + подзаголовок "Fixed-income opportunity monitor"
-- Timestamp обновления: "Updated: 10:45 MSK · Demo snapshot"
+The app follows a **simple MVC pattern**:
 
-### 2. **Market Snapshot (KPI Cards)**
-- 4 карточки с ключевыми метриками:
-  - Bonds in universe (количество облигаций в датасете)
-  - Average YTM (средняя доходность)
-  - Ideas found (облигации с высоким Score)
-  - Liquid candidates (облигации с хорошей ликвидностью)
+1. **Model:** Three JSON fixture files loaded into global objects (`bondsData`, `timeseriesData`, `summaryData`)
+2. **View:** Five HTML sections (header, KPI cards, filters, table, detail panel) updated via DOM manipulation
+3. **Controller:** Event listeners on filter dropdowns and table rows trigger re-renders
 
-### 3. **Filters Bar**
-- 4 выпадающих списка для фильтрации:
-  - Bond Type (Corporate, OFZ, Municipal)
-  - Maturity (сроки погашения)
-  - Liquidity (High, Medium, Low)
-  - Signal (категория привлекательности)
+**Flow:**
+- Page load → fetch all JSON → render KPI summary → render top 10 bonds → attach event listeners
+- User clicks table row → update detail panel + chart
+- User changes filter → recalculate top 10 from filtered set → re-render table
 
-### 4. **Main Content (2-колоночный layout)**
+## Key Modules
 
-#### Left Column: Top 10 Bonds Table
-- Таблица с сортировкой по умолчанию (по Score, убывание)
-- Колонки: Ticker, Issuer, Type, YTM, Liquidity, Signal, Score
-- Score отображается с цветовой индикацией:
-  - Teal: 85+ (Привлекательно)
-  - Blue: 70-84 (Нейтрально)
-  - Gray: <70 (Менее привлекательно)
-- Sparkline для каждой строки (мини-график движения цены)
-- Клик на строку выбирает облигацию
+The implementation is outlined in four RFC documents:
 
-#### Right Column: Bond Detail Panel
-- **Карточка с деталями:** Issuer, Ticker, Type, YTM, Duration, Liquidity, Relative Value, Radar Score
-- **Chart контейнер:** Canvas для Chart.js визуализации исторической цены/YTM
-- **Investment Note:** Текстовое описание причин привлекательности облигации
+- **RFC-001:** Project setup and data fixtures (JSON schemas)
+- **RFC-002:** HTML structure and CSS layout (5 main sections, responsive grid)
+- **RFC-003:** Basic JavaScript logic (fetch, data binding, initial render)
+- **RFC-004:** Interactions and charts (click handlers, filtering, Chart.js, simulated updates)
 
-## Модули JavaScript (app.js)
+See `docs/` for full details.
 
-### Инициализация
-```javascript
-document.addEventListener("DOMContentLoaded", init);
-```
+## Main UI Components
 
-### Основные функции
+### Header & Market Snapshot
+- Title, subtitle, last-update timestamp
+- 4 KPI cards: `Bonds in universe`, `Average YTM`, `Ideas found`, `Liquid candidates`
 
-| Функция | Описание |
-|---------|---------|
-| `init()` | Точка входа, загрузка данных, начальный рендер |
-| `fetchData()` | Загрузка JSON файлов через fetch API |
-| `renderMarketSummary(data)` | Обновление 4 KPI карточек и timestamp |
-| `renderTable(bondsArray)` | Рендер таблицы топ-10 облигаций с sparklines |
-| `renderDetailPanel(bond)` | Обновление правой панели с деталями облигации |
-| `renderChart(ticker)` | Chart.js график цены/YTM для выбранной облигации |
-| `filterBonds()` | Фильтрация по выпадающим спискам |
-| `drawRowSparkline(canvas, data)` | Мини-график в строке таблицы |
-| `simulateMarketTicks()` | Имитация динамических обновлений каждые 30 сек |
-| `attachTableRowListeners()` | Click-обработчики для строк таблицы |
+### Filters
+4 dropdown selectors:
+- Bond Type (All / OFZ / Corporate / Municipal)
+- Maturity (All / 0–1Y / 1–3Y / 3–5Y / 5Y+)
+- Liquidity (All / High only / Medium+)
+- Signal (All / High yield / Cheap vs peers / Liquid opportunity / Price dip)
 
-## Алгоритм работы
+### Top Bond Ideas Table
+- Always shows **top 10 bonds** (by score, descending)
+- Columns: Ticker, Issuer, Type, YTM, Liquidity, Signal, Score
+- Click a row to select and update the detail panel
 
-1. **На загрузке:**
-   - Fetch трех JSON файлов (bonds, timeseries, market_summary)
-   - renderMarketSummary() → заполнить KPI карточки
-   - Отсортировать облигации по score (убывание)
-   - renderTable(top 10) → вывести таблицу
-   - renderDetailPanel(bonds[0]) → показать первую облигацию
-   - renderChart(bonds[0].ticker) → нарисовать график
-   - attachTableRowListeners() → установить listeners на клики
+### Bond Detail Panel
+- Selected bond's metadata (issuer, ticker, type, YTM, duration, liquidity, relative value, score)
+- Small line chart of historical price or YTM
+- Investment note explaining why the bond is on the radar
 
-2. **На клик по строке таблицы:**
-   - Выделить строку (`.selected` класс)
-   - renderDetailPanel(clickedBond) → обновить правую панель
-   - renderChart(clickedBond.ticker) → новый график
+## Key JavaScript Functions
 
-3. **На смену фильтра:**
-   - filterBonds() → отфильтровать массив
-   - renderTable(filtered top 10) → переотрисовать таблицу
-   - resetDetailPanel() → очистить правую панель
+| Function | Purpose |
+|----------|---------|
+| `init()` | Fetch data, render initial state, attach listeners |
+| `renderMarketSummary()` | Populate 4 KPI cards and timestamp |
+| `renderTable(bondsArray)` | Render top 10 from array; add sparklines and click handlers |
+| `renderDetailPanel(bond)` | Update right panel with selected bond's data |
+| `renderChart(ticker)` | Draw Chart.js line chart for selected bond's timeseries |
+| `filterBonds()` | Apply filter dropdowns, return top 10 from result |
+| `simulateMarketTicks()` | Every 30 sec: update timestamp, nudge 2–3 random values, add `.flash-update` class |
 
-4. **Каждые 30 сек (simulateMarketTicks):**
-   - Обновить timestamp в хедере
-   - Случайно изменить price/ytm одной облигации
-   - Добавить `.flash-update` класс (анимация подсветки)
+## Data Model
 
-## Data Schema
+Each bond object in `bonds.json` includes:
+- Bond identifier: `ticker`, `issuer`, `type` (Corporate / OFZ / Municipal)
+- Metrics: `ytm` (%), `duration`, `maturityDate`, `liquidity`, `score` (0–100)
+- Signals: `signal`, `relativeValue`, `peerSpreadBps`, `priceChange`
+- UX: `note` (plain-language explanation), `sparklineData` (array of prices for mini-chart)
 
-### bonds.json
-```json
-{
-  "ticker": "RU000A000001",
-  "issuer": "Example Corp",
-  "type": "Corporate|OFZ|Municipal",
-  "ytm": 16.2,
-  "duration": 2.4,
-  "maturityDate": "2028-06-15",
-  "liquidity": "High|Medium|Low",
-  "priceChange": -0.8,
-  "relativeValue": "Attractive vs peers",
-  "signal": "Cheap vs peers",
-  "score": 88,
-  "peerSpreadBps": 85,
-  "sparklineData": [97.5, 97.2, ...],
-  "note": "Investment rationale text..."
-}
-```
+`bond_timeseries.json` maps ticker → array of `{date, price, ytm}` objects for the detail chart.
 
-### bond_timeseries.json
-```json
-{
-  "RU000A000001": [
-    { "date": "2026-04-01", "price": 97.8, "ytm": 15.4 },
-    ...
-  ]
-}
-```
+`market_summary.json` supplies header KPI values.
 
-### market_summary.json
-```json
-{
-  "updatedAt": "2026-04-15 10:45 MSK",
-  "bondsInUniverse": 42,
-  "averageYtm": 15.8,
-  "ideasFound": 12,
-  "liquidCandidates": 7,
-  "mode": "Demo snapshot"
-}
-```
+## Important Constraints
 
-## Дизайн система
+- **No backend.** All data is static JSON.
+- **No live API.** Market data is not fetched.
+- **No persistence.** Filter state, bookmarks, or notes are not saved.
+- **Top 10 only.** Table always shows the highest-scoring 10 bonds after filtering.
+- **Fixture size:** 30–50 mock bonds; 10–20 timeseries points per bond.
+- **Simulated updates:** Every 30 seconds, the dashboard updates its timestamp and subtly animates a value change (to feel "live"). This is fake—no real market data.
 
-| Property | Value | Применение |
-|----------|-------|-----------|
-| `--bg-primary` | `hsl(220, 20%, 97%)` | Основной фон |
-| `--card-bg` | `rgba(255, 255, 255, 0.7)` | Карточки (glassmorphism) |
-| `--text-main` | `hsl(220, 40%, 15%)` | Основной текст |
-| `--accent` | `hsl(210, 100%, 50%)` | Ссылки, активные элементы |
-| `--success` | `hsl(150, 80%, 35%)` | Положительные значения (Score тeal) |
+## See Also
 
-Эффекты: `backdrop-filter: blur(10px)`, `box-shadow`, `transition` для плавных анимаций.
-
-## Checklist реализации
-
-- [ ] RFC-001: Папка структура, JSON файлы
-- [ ] RFC-002: HTML разметка, CSS стили, layout
-- [ ] RFC-003: Fetch данных, renderMarketSummary, renderTable, renderDetailPanel
-- [ ] RFC-004: Интерактивность (table clicks, filters), Chart.js, динамические обновления
+- `bond_radar_html_dashboard_prd.md` — full product requirements and acceptance criteria
+- `docs/RFC-*.md` — detailed implementation specs for each phase
