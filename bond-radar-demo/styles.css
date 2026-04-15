@@ -131,8 +131,42 @@ body {
     margin: 0 auto;
     padding: 20px;
     display: flex;
-    gap: 16px;
+    gap: 12px;
     flex-wrap: wrap;
+    align-items: center;
+}
+
+/* Search Input */
+.filter-search {
+    flex: 1.5;
+    min-width: 200px;
+    max-width: 300px;
+    padding: 10px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    color: var(--text-main);
+    font-family: 'Outfit', system-ui, sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.filter-search::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.7;
+}
+
+.filter-search:hover {
+    border-color: var(--accent);
+    background: rgba(255, 255, 255, 0.9);
+}
+
+.filter-search:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
 }
 
 .filter-select {
@@ -160,6 +194,32 @@ body {
     outline: none;
     border-color: var(--accent);
     box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
+}
+
+/* Reset Button */
+.reset-btn {
+    padding: 10px 20px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    color: var(--text-secondary);
+    font-family: 'Outfit', system-ui, sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.reset-btn:hover {
+    border-color: #ef4444;
+    color: #ef4444;
+    background: rgba(239, 68, 68, 0.05);
+}
+
+.reset-btn:active {
+    transform: scale(0.97);
 }
 
 /* ============================================
@@ -246,6 +306,161 @@ tr.flash-update {
     animation: flash-update 0.8s ease-out;
 }
 
+/* Table Cell Styles */
+.cell-ticker {
+    font-weight: 600;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 13px;
+    letter-spacing: 0.3px;
+}
+
+.cell-ytm {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.cell-signal {
+    font-size: 13px;
+}
+
+/* Sparkline Canvas */
+.sparkline-canvas {
+    display: block;
+    vertical-align: middle;
+}
+
+/* Type Badge */
+.type-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.type-corporate {
+    background: rgba(42, 82, 152, 0.08);
+    color: #2a5298;
+}
+
+.type-ofz {
+    background: rgba(20, 184, 166, 0.08);
+    color: #0d9488;
+}
+
+.type-municipal {
+    background: rgba(139, 92, 246, 0.08);
+    color: #7c3aed;
+}
+
+/* Liquidity Badge */
+.liquidity-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.liquidity-high {
+    background: rgba(20, 184, 166, 0.1);
+    color: #0d9488;
+}
+
+.liquidity-medium {
+    background: rgba(245, 158, 11, 0.1);
+    color: #d97706;
+}
+
+.liquidity-low {
+    background: rgba(239, 68, 68, 0.1);
+    color: #dc2626;
+}
+
+/* Score Pill */
+.score-pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 12px;
+    color: white;
+    cursor: help;
+    transition: transform 0.15s ease;
+}
+
+.score-pill:hover {
+    transform: scale(1.1);
+}
+
+.score-high {
+    background: #14b8a6;
+}
+
+.score-medium {
+    background: #2a5298;
+}
+
+.score-low {
+    background: #9ca3af;
+}
+
+/* Selected Row */
+.bonds-table tbody tr.selected {
+    background-color: rgba(42, 82, 152, 0.1);
+    border-left: 3px solid #2a5298;
+}
+
+.bonds-table tbody tr.selected td:first-child {
+    padding-left: 9px;
+}
+
+/* Empty State */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    text-align: center;
+}
+
+.empty-state-icon {
+    font-size: 48px;
+    color: var(--text-secondary);
+    opacity: 0.4;
+    margin-bottom: 16px;
+}
+
+.empty-state-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 8px;
+}
+
+.empty-state-hint {
+    font-size: 14px;
+    color: var(--text-secondary);
+    max-width: 400px;
+}
+
+/* Table Header Row */
+.table-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 20px;
+}
+
+.table-count {
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-weight: 400;
+}
+
 /* ============================================
    DETAIL PANEL (RIGHT COLUMN - 40%, STICKY)
    ============================================ */
@@ -311,6 +526,19 @@ tr.flash-update {
     border-radius: 20px;
     font-weight: 700;
     font-size: 12px;
+    cursor: help;
+}
+
+.score-badge.score-high {
+    background: #14b8a6;
+}
+
+.score-badge.score-medium {
+    background: #2a5298;
+}
+
+.score-badge.score-low {
+    background: #9ca3af;
 }
 
 /* Chart Container */
@@ -344,6 +572,74 @@ tr.flash-update {
     color: var(--text-main);
     line-height: 1.7;
     font-weight: 400;
+}
+
+.note-bullets {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.note-bullet-row {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: 13px;
+}
+
+.note-bullet-label {
+    font-weight: 600;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.note-bullet-text {
+    color: var(--text-main);
+    font-weight: 400;
+}
+
+/* Copy Note Button */
+.copy-note-btn {
+    margin-top: 14px;
+    padding: 8px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--card-bg);
+    color: var(--text-secondary);
+    font-family: 'Outfit', system-ui, sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.copy-note-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(33, 150, 243, 0.05);
+}
+
+.copy-note-btn:active {
+    transform: scale(0.97);
+}
+
+.copy-note-btn.copied {
+    border-color: var(--success);
+    color: var(--success);
+    background: rgba(20, 184, 166, 0.08);
+}
+
+/* Chart Empty State */
+.chart-empty {
+    display: block;
+    text-align: center;
+    padding: 24px 12px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+    margin-top: 16px;
 }
 
 /* ============================================
@@ -403,6 +699,12 @@ tr.flash-update {
     }
 
     .filter-select {
+        min-width: auto;
+        width: 100%;
+    }
+
+    .filter-search {
+        max-width: none;
         min-width: auto;
         width: 100%;
     }

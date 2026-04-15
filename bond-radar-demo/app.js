@@ -2,9 +2,11 @@
 let bondsData = [];
 let timeseriesData = {};
 let summaryData = {};
-let filteredBonds = [];
+let filteredBonds = [];       // Final: sorted + sliced to top 10
+let filteredBondsAll = [];    // All matching bonds (before slicing)
 let selectedBond = null;
 let chartInstance = null;
+let currentSort = { col: 'score', dir: 'desc' };
 
 // Initialize the app
 async function init() {
@@ -56,14 +58,16 @@ function renderMarketSummary() {
     document.getElementById('liquidCandidates').textContent = summaryData.liquidCandidates;
 }
 
-// Filter bonds based on dropdown selections
+// Filter bonds based on dropdown selections and search
 function filterBonds() {
     const typeFilter = document.getElementById('typeFilter').value;
     const maturityFilter = document.getElementById('maturityFilter').value;
     const liquidityFilter = document.getElementById('liquidityFilter').value;
     const signalFilter = document.getElementById('signalFilter').value;
+    const searchValue = document.getElementById('searchInput')?.value?.trim().toLowerCase() || '';
 
-    filteredBonds = bondsData.filter(bond => {
+    // First: collect all matching bonds
+    filteredBondsAll = bondsData.filter(bond => {
         // Type filter
         if (typeFilter && bond.type !== typeFilter) return false;
 
@@ -88,18 +92,65 @@ function filterBonds() {
         // Signal filter
         if (signalFilter && bond.signal !== signalFilter) return false;
 
+        // Search filter
+        if (searchValue) {
+            const matchesTicker = bond.ticker.toLowerCase().includes(searchValue);
+            const matchesIssuer = bond.issuer.toLowerCase().includes(searchValue);
+            if (!matchesTicker && !matchesIssuer) return false;
+        }
+
         return true;
     });
 
-    // Sort by score (descending) and keep top 10
-    filteredBonds.sort((a, b) => b.score - a.score);
-    filteredBonds = filteredBonds.slice(0, 10);
+    // Apply current sort to all matching bonds
+    applySort(filteredBondsAll);
+
+    // Keep top 10 for display
+    filteredBonds = filteredBondsAll.slice(0, 10);
+}
+
+// Apply current sort to bonds array
+function applySort(bonds) {
+    bonds.sort((a, b) => {
+        let valA, valB;
+        if (currentSort.col === 'score') {
+            valA = a.score;
+            valB = b.score;
+        } else if (currentSort.col === 'ytm') {
+            valA = a.ytm;
+            valB = b.ytm;
+        } else {
+            return 0;
+        }
+        return currentSort.dir === 'desc' ? valB - valA : valA - valB;
+    });
+}
+
+// Update sort indicator icons
+function updateSortIcons() {
+    const sortYtm = document.getElementById('sort-ytm');
+    const sortScore = document.getElementById('sort-score');
+    if (sortYtm) sortYtm.textContent = currentSort.col === 'ytm' ? (currentSort.dir === 'desc' ? '↓' : '↑') : '↕';
+    if (sortScore) sortScore.textContent = currentSort.col === 'score' ? (currentSort.dir === 'desc' ? '↓' : '↑') : '↕';
 }
 
 // Render bonds table
 function renderTable(bonds) {
     const tbody = document.getElementById('bondsTableBody');
+    const emptyState = document.getElementById('emptyState');
+    const tableCount = document.getElementById('tableCount');
     tbody.innerHTML = '';
+
+    // Handle empty state
+    if (bonds.length === 0) {
+        emptyState.style.display = 'flex';
+        tableCount.textContent = '';
+        return;
+    }
+
+    emptyState.style.display = 'none';
+    const total = filteredBondsAll.length;
+    tableCount.textContent = total > 10 ? `Top 10 of ${total}` : `${bonds.length} bond${bonds.length !== 1 ? 's' : ''}`;
 
     bonds.forEach((bond, index) => {
         const row = document.createElement('tr');
@@ -107,38 +158,57 @@ function renderTable(bonds) {
             row.classList.add('selected');
         }
 
-        // Create score element with dynamic styling
+        // Cell 0: Ticker
+        const tdTicker = row.insertCell();
+        tdTicker.className = 'cell-ticker';
+        tdTicker.textContent = bond.ticker;
+
+        // Cell 1: Issuer
+        const tdIssuer = row.insertCell();
+        tdIssuer.textContent = bond.issuer;
+
+        // Cell 2: Type badge
+        const tdType = row.insertCell();
+        tdType.innerHTML = `<span class="type-badge type-${bond.type.toLowerCase()}">${bond.type}</span>`;
+
+        // Cell 3: YTM
+        const tdYtm = row.insertCell();
+        tdYtm.className = 'cell-ytm';
+        tdYtm.textContent = `${bond.ytm.toFixed(2)}%`;
+
+        // Cell 4: Liquidity badge
+        const tdLiq = row.insertCell();
+        tdLiq.innerHTML = `<span class="liquidity-badge liquidity-${bond.liquidity.toLowerCase()}">${bond.liquidity}</span>`;
+
+        // Cell 5: Signal
+        const tdSignal = row.insertCell();
+        tdSignal.className = 'cell-signal';
+        tdSignal.textContent = bond.signal;
+
+        // Cell 6: Sparkline
+        const tdSparkline = row.insertCell();
+        const canvas = document.createElement('canvas');
+        canvas.className = 'sparkline-canvas';
+        canvas.width = 80;
+        canvas.height = 28;
+        tdSparkline.appendChild(canvas);
+
+        // Cell 7: Score
+        const tdScore = row.insertCell();
         const scoreSpan = document.createElement('span');
+        scoreSpan.className = 'score-pill';
         scoreSpan.textContent = bond.score;
-        scoreSpan.style.padding = '4px 8px';
-        scoreSpan.style.borderRadius = '4px';
-        scoreSpan.style.color = 'white';
-        scoreSpan.style.fontWeight = '600';
-
+        scoreSpan.title = getScoreTooltip(bond.score);
         if (bond.score >= 85) {
-            scoreSpan.style.backgroundColor = '#14b8a6';
+            scoreSpan.classList.add('score-high');
         } else if (bond.score >= 70) {
-            scoreSpan.style.backgroundColor = '#2a5298';
+            scoreSpan.classList.add('score-medium');
         } else {
-            scoreSpan.style.backgroundColor = '#9ca3af';
+            scoreSpan.classList.add('score-low');
         }
-
-        const scoreCell = document.createElement('td');
-        scoreCell.appendChild(scoreSpan);
-
-        row.innerHTML = `
-            <td>${bond.ticker}</td>
-            <td>${bond.issuer}</td>
-            <td>${bond.type}</td>
-            <td>${bond.ytm.toFixed(2)}%</td>
-            <td>${bond.liquidity}</td>
-            <td>${bond.signal}</td>
-        `;
-
-        row.appendChild(scoreCell);
+        tdScore.appendChild(scoreSpan);
 
         row.addEventListener('click', () => {
-            // Update selection
             document.querySelectorAll('.bonds-table tbody tr').forEach(r => r.classList.remove('selected'));
             row.classList.add('selected');
             selectedBond = bond;
@@ -147,7 +217,84 @@ function renderTable(bonds) {
         });
 
         tbody.appendChild(row);
+
+        // Draw sparkline after row is in DOM
+        drawRowSparkline(canvas, bond);
     });
+
+    updateSortIcons();
+}
+
+// Score tooltip helper
+function getScoreTooltip(score) {
+    if (score >= 85) return 'Strong candidate for review';
+    if (score >= 70) return 'Interesting candidate';
+    if (score >= 50) return 'Watchlist';
+    return 'Low priority';
+}
+
+// Draw sparkline on canvas element
+function drawRowSparkline(canvas, bond) {
+    const data = bond.sparklineData;
+    if (!data || data.length === 0) return;
+
+    const ctx = canvas.getContext('2d');
+    const width = canvas.width;
+    const height = canvas.height;
+    const padding = 2;
+
+    const min = Math.min(...data);
+    const max = Math.max(...data);
+    const range = max - min || 1;
+
+    // Determine color based on trend
+    const isUp = data[data.length - 1] >= data[0];
+    const lineColor = isUp ? '#14b8a6' : '#ef4444';
+    const fillColor = isUp ? 'rgba(20, 184, 166, 0.15)' : 'rgba(239, 68, 68, 0.1)';
+
+    // Clear canvas
+    ctx.clearRect(0, 0, width, height);
+
+    // Build path points
+    const points = data.map((val, i) => ({
+        x: padding + (i / (data.length - 1)) * (width - padding * 2),
+        y: padding + (1 - (val - min) / range) * (height - padding * 2)
+    }));
+
+    // Draw filled area
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, points[0].y);
+    for (let i = 1; i < points.length; i++) {
+        const xc = (points[i].x + points[i - 1].x) / 2;
+        const yc = (points[i].y + points[i - 1].y) / 2;
+        ctx.quadraticCurveTo(points[i - 1].x, points[i - 1].y, xc, yc);
+    }
+    ctx.lineTo(points[points.length - 1].x, points[points.length - 1].y);
+    ctx.lineTo(points[points.length - 1].x, height);
+    ctx.lineTo(points[0].x, height);
+    ctx.closePath();
+    ctx.fillStyle = fillColor;
+    ctx.fill();
+
+    // Draw line
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, points[0].y);
+    for (let i = 1; i < points.length; i++) {
+        const xc = (points[i].x + points[i - 1].x) / 2;
+        const yc = (points[i].y + points[i - 1].y) / 2;
+        ctx.quadraticCurveTo(points[i - 1].x, points[i - 1].y, xc, yc);
+    }
+    ctx.lineTo(points[points.length - 1].x, points[points.length - 1].y);
+    ctx.strokeStyle = lineColor;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Draw endpoint dot
+    const last = points[points.length - 1];
+    ctx.beginPath();
+    ctx.arc(last.x, last.y, 2, 0, Math.PI * 2);
+    ctx.fillStyle = lineColor;
+    ctx.fill();
 }
 
 // Render bond detail panel
@@ -161,32 +308,75 @@ function renderDetailPanel(bond) {
     document.getElementById('detailIssuer').textContent = bond.issuer;
     document.getElementById('detailType').textContent = bond.type;
     document.getElementById('detailYtm').textContent = `${bond.ytm.toFixed(2)}%`;
-    document.getElementById('detailDuration').textContent = `${bond.duration.toFixed(2)} years`;
-    document.getElementById('detailMaturity').textContent = bond.maturityDate;
+    document.getElementById('detailDuration').textContent = `${bond.duration.toFixed(2)}y`;
+    document.getElementById('detailMaturity').textContent = formatDate(bond.maturityDate);
     document.getElementById('detailLiquidity').textContent = bond.liquidity;
     document.getElementById('detailRelativeValue').textContent = bond.relativeValue;
 
     // Score with dynamic styling
     const scoreEl = document.getElementById('detailScore');
     scoreEl.textContent = bond.score;
+    scoreEl.title = getScoreTooltip(bond.score);
     scoreEl.className = 'score-badge';
     if (bond.score >= 85) {
-        scoreEl.style.backgroundColor = '#14b8a6';
-    } else if (bond.score >= 70) {
-        scoreEl.style.backgroundColor = '#2a5298';
+        scoreEl.classList.add('score-high');
+    } else if (scoreEl.textContent >= 70) {
+        scoreEl.classList.add('score-medium');
     } else {
-        scoreEl.style.backgroundColor = '#9ca3af';
+        scoreEl.classList.add('score-low');
     }
 
+    // Investment note
     document.getElementById('detailNote').textContent = bond.note;
+
+    // Key reason and next step bullets
+    const bulletsContainer = document.getElementById('noteBullets');
+    if (bond.keyReason || bond.nextStep) {
+        bulletsContainer.style.display = 'block';
+        if (bond.keyReason) {
+            document.getElementById('noteKeyReason').textContent = bond.keyReason;
+            document.getElementById('noteKeyReason').closest('.note-bullet-row').style.display = 'flex';
+        } else {
+            document.getElementById('noteKeyReason').closest('.note-bullet-row').style.display = 'none';
+        }
+        if (bond.nextStep) {
+            document.getElementById('noteNextStep').textContent = bond.nextStep;
+            document.getElementById('noteNextStep').closest('.note-bullet-row').style.display = 'flex';
+        } else {
+            document.getElementById('noteNextStep').closest('.note-bullet-row').style.display = 'none';
+        }
+    } else {
+        bulletsContainer.style.display = 'none';
+    }
+}
+
+// Format date to human-readable string
+function formatDate(dateStr) {
+    const d = new Date(dateStr);
+    return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
 // Render Chart.js line chart for timeseries data
 function renderChart(ticker) {
     const data = timeseriesData[ticker];
+    const chartContainer = document.getElementById('chartContainer');
+    const chartEmpty = document.getElementById('chartEmpty');
+
     if (!data || data.length === 0) {
+        // Show empty state
+        if (chartContainer) chartContainer.style.display = 'none';
+        if (chartEmpty) chartEmpty.style.display = 'block';
+        // Destroy existing chart if any
+        if (chartInstance) {
+            chartInstance.destroy();
+            chartInstance = null;
+        }
         return;
     }
+
+    // Show chart, hide empty state
+    if (chartContainer) chartContainer.style.display = 'block';
+    if (chartEmpty) chartEmpty.style.display = 'none';
 
     const ctx = document.getElementById('detailChart').getContext('2d');
 
@@ -199,6 +389,11 @@ function renderChart(ticker) {
     const labels = data.map(d => d.date);
     const prices = data.map(d => d.price);
 
+    // Create gradient fill
+    const gradient = ctx.createLinearGradient(0, 0, 0, 200);
+    gradient.addColorStop(0, 'rgba(42, 82, 152, 0.25)');
+    gradient.addColorStop(1, 'rgba(42, 82, 152, 0.02)');
+
     chartInstance = new Chart(ctx, {
         type: 'line',
         data: {
@@ -208,14 +403,15 @@ function renderChart(ticker) {
                     label: 'Price',
                     data: prices,
                     borderColor: '#2a5298',
-                    backgroundColor: 'rgba(42, 82, 152, 0.1)',
+                    backgroundColor: gradient,
                     borderWidth: 2,
                     fill: true,
                     tension: 0.4,
-                    pointRadius: 4,
+                    pointRadius: 3,
                     pointBackgroundColor: '#2a5298',
-                    pointBorderColor: 'white',
-                    pointBorderWidth: 2
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2,
+                    pointHoverRadius: 5
                 }
             ]
         },
@@ -224,26 +420,40 @@ function renderChart(ticker) {
             maintainAspectRatio: false,
             plugins: {
                 legend: {
-                    display: true,
-                    position: 'top'
+                    display: false
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(30, 30, 50, 0.9)',
+                    titleFont: { family: "'Outfit', sans-serif", size: 12 },
+                    bodyFont: { family: "'Outfit', sans-serif", size: 12 },
+                    padding: 10,
+                    cornerRadius: 6,
+                    callbacks: {
+                        title: (items) => items[0]?.label || '',
+                        label: (item) => `Price: ${item.parsed.y.toFixed(2)}`
+                    }
                 }
             },
             scales: {
                 y: {
                     beginAtZero: false,
                     ticks: {
-                        color: '#666'
+                        color: '#9ca3af',
+                        font: { size: 10 }
                     },
                     grid: {
-                        color: '#f3f4f6'
+                        color: 'rgba(0, 0, 0, 0.04)',
+                        drawBorder: false
                     }
                 },
                 x: {
                     ticks: {
-                        color: '#666'
+                        color: '#9ca3af',
+                        font: { size: 10 },
+                        maxTicksLimit: 6
                     },
                     grid: {
-                        color: '#f3f4f6'
+                        display: false
                     }
                 }
             }
@@ -251,27 +461,169 @@ function renderChart(ticker) {
     });
 }
 
-// Attach event listeners to filter dropdowns
+// Attach event listeners
 function attachEventListeners() {
+    // Filter dropdowns
     document.getElementById('typeFilter').addEventListener('change', () => {
         filterBonds();
         renderTable(filteredBonds);
+        if (filteredBonds.length > 0) {
+            selectedBond = filteredBonds[0];
+            renderDetailPanel(selectedBond);
+            renderChart(selectedBond.ticker);
+        }
     });
 
     document.getElementById('maturityFilter').addEventListener('change', () => {
         filterBonds();
         renderTable(filteredBonds);
+        if (filteredBonds.length > 0) {
+            selectedBond = filteredBonds[0];
+            renderDetailPanel(selectedBond);
+            renderChart(selectedBond.ticker);
+        }
     });
 
     document.getElementById('liquidityFilter').addEventListener('change', () => {
         filterBonds();
         renderTable(filteredBonds);
+        if (filteredBonds.length > 0) {
+            selectedBond = filteredBonds[0];
+            renderDetailPanel(selectedBond);
+            renderChart(selectedBond.ticker);
+        }
     });
 
     document.getElementById('signalFilter').addEventListener('change', () => {
         filterBonds();
         renderTable(filteredBonds);
+        if (filteredBonds.length > 0) {
+            selectedBond = filteredBonds[0];
+            renderDetailPanel(selectedBond);
+            renderChart(selectedBond.ticker);
+        }
     });
+
+    // Search input
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput) {
+        let searchTimeout;
+        searchInput.addEventListener('input', () => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                filterBonds();
+                renderTable(filteredBonds);
+                if (filteredBonds.length > 0) {
+                    selectedBond = filteredBonds[0];
+                    renderDetailPanel(selectedBond);
+                    renderChart(selectedBond.ticker);
+                }
+            }, 250);
+        });
+    }
+
+    // Reset filters button
+    const resetBtn = document.getElementById('resetFilters');
+    if (resetBtn) {
+        resetBtn.addEventListener('click', resetFilters);
+    }
+
+    // Sortable table headers
+    const sortYtm = document.getElementById('sort-ytm');
+    if (sortYtm) {
+        sortYtm.closest('th').addEventListener('click', () => handleSort('ytm'));
+        sortYtm.closest('th').style.cursor = 'pointer';
+    }
+
+    const sortScore = document.getElementById('sort-score');
+    if (sortScore) {
+        sortScore.closest('th').addEventListener('click', () => handleSort('score'));
+        sortScore.closest('th').style.cursor = 'pointer';
+    }
+
+    // Copy investment note button
+    const copyNoteBtn = document.getElementById('copyNoteBtn');
+    if (copyNoteBtn) {
+        copyNoteBtn.addEventListener('click', copyInvestmentNote);
+    }
+}
+
+// Reset all filters
+function resetFilters() {
+    document.getElementById('typeFilter').value = '';
+    document.getElementById('maturityFilter').value = '';
+    document.getElementById('liquidityFilter').value = '';
+    document.getElementById('signalFilter').value = '';
+
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput) searchInput.value = '';
+
+    // Reset sort to default (score desc)
+    currentSort = { col: 'score', dir: 'desc' };
+
+    filterBonds();
+    renderTable(filteredBonds);
+
+    if (filteredBonds.length > 0) {
+        selectedBond = filteredBonds[0];
+        renderDetailPanel(selectedBond);
+        renderChart(selectedBond.ticker);
+    }
+}
+
+// Handle column sorting
+function handleSort(col) {
+    if (currentSort.col === col) {
+        // Toggle direction
+        currentSort.dir = currentSort.dir === 'desc' ? 'asc' : 'desc';
+    } else {
+        currentSort = { col, dir: 'desc' };
+    }
+
+    // Re-apply sort to full filtered set and re-slice
+    applySort(filteredBondsAll);
+    filteredBonds = filteredBondsAll.slice(0, 10);
+    renderTable(filteredBonds);
+}
+
+// Copy investment note to clipboard
+async function copyInvestmentNote() {
+    if (!selectedBond) return;
+
+    const note = selectedBond.note || '';
+    let textToCopy = `Bond: ${selectedBond.ticker} — ${selectedBond.issuer}\n\n`;
+    textToCopy += `Why this bond is on the radar:\n${note}\n\n`;
+    if (selectedBond.keyReason) {
+        textToCopy += `Key reason: ${selectedBond.keyReason}\n`;
+    }
+    if (selectedBond.nextStep) {
+        textToCopy += `What to check next: ${selectedBond.nextStep}\n`;
+    }
+
+    try {
+        await navigator.clipboard.writeText(textToCopy);
+        const btn = document.getElementById('copyNoteBtn');
+        const originalText = btn.textContent;
+        btn.textContent = '✓ Copied!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+            btn.textContent = originalText;
+            btn.classList.remove('copied');
+        }, 2000);
+    } catch (err) {
+        // Fallback for older browsers
+        const textarea = document.createElement('textarea');
+        textarea.value = textToCopy;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+
+        const btn = document.getElementById('copyNoteBtn');
+        const originalText = btn.textContent;
+        btn.textContent = '✓ Copied!';
+        setTimeout(() => { btn.textContent = originalText; }, 2000);
+    }
 }
 
 // Simulate market updates every 30 seconds
@@ -280,7 +632,8 @@ function simulateMarketTicks() {
     const now = new Date();
     const hours = String(now.getHours()).padStart(2, '0');
     const minutes = String(now.getMinutes()).padStart(2, '0');
-    document.getElementById('lastUpdate').textContent = `Updated: ${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${hours}:${minutes} MSK`;
+    const seconds = String(now.getSeconds()).padStart(2, '0');
+    document.getElementById('lastUpdate').textContent = `Updated: ${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${hours}:${minutes}:${seconds} MSK · Demo snapshot`;
 
     // Flash update animation on 2-3 random rows
     const rows = document.querySelectorAll('.bonds-table tbody tr');
@@ -289,7 +642,7 @@ function simulateMarketTicks() {
         for (let i = 0; i < numFlashes; i++) {
             const randomIndex = Math.floor(Math.random() * rows.length);
             rows[randomIndex].classList.add('flash-update');
-            setTimeout(() => rows[randomIndex].classList.remove('flash-update'), 600);
+            setTimeout(() => rows[randomIndex].classList.remove('flash-update'), 800);
         }
     }
 }
