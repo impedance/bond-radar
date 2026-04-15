@@ -44,6 +44,7 @@ Populate this file with an array of at least 30-50 mock bond objects. Use the fo
     "signal": "Cheap vs peers",
     "score": 88,
     "peerSpreadBps": 85,
+    "sparklineData": [97.5, 97.2, 97.8, 98.1, 97.9, 97.4, 97.1, 97.3, 97.6, 97.8],
     "note": "This bond appears attractive because its yield is above the peer group median while liquidity remains acceptable..."
   }
   // Add 30-50 more bonds varying the values (spread scores between 40 to 95, YTMs from 10 to 20, Types: Corporate, OFZ, Municipal).

@@ -4,11 +4,17 @@
 Build the static UI markup in `index.html` and apply the modern SaaS visual style in `styles.css`. Do not add JavaScript logic yet. Use placeholder text in the HTML so you can see how it looks.
 
 ## 2. Layout Structure Constraints
-- **Desktop-first:** Use a responsive layout with a `max-width` (e.g., `1280px` or `1440px`) and `margin: 0 auto`.
-- **CSS Grid/Flexbox:** Highly recommended for aligning the main panels.
-- **Typography:** Use the following CSS stack:
-  `font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;`
-- **Colors:** Light/Neutral background. Dark gray/black text. Only use one accent color (e.g., restrained blue or teal). 
+- **Desktop-first:** Use a responsive layout with a `max-width` of `1440px`.
+- **CSS Grid/Flexbox:** Main layout should be a 2-column grid with a **sticky right sidebar**.
+- **Typography:** Import and use **"Outfit"** from Google Fonts:
+  `font-family: 'Outfit', Inter, system-ui, sans-serif;`
+- **Design System:** Use CSS custom properties for a cohesive palette:
+  - `--bg-primary: hsl(220, 20%, 97%);`
+  - `--card-bg: rgba(255, 255, 255, 0.7);` (Glassmorphism)
+  - `--text-main: hsl(220, 40%, 15%);`
+  - `--accent: hsl(210, 100%, 50%);`
+  - `--success: hsl(150, 80%, 35%);`
+- **Premium Effects:** Every card should have `backdrop-filter: blur(10px)` and a subtle `box-shadow`.
 
 ## 3. Required HTML Sections
 

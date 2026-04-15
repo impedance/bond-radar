@@ -22,7 +22,9 @@ Write `renderChart(ticker)`.
 - Look up the `ticker` in your stored `bond_timeseries.json` data.
 - Extract an array of labels (`date`) and an array of data points (`price` or `ytm`).
 - Destroy the old Chart.js instance if it exists.
-- Instantiate `new Chart(ctx, { ... })`. Keep the styling minimal (hide the grid lines, use one single blue string color with a slight fill underneath). 
+- Instantiate `new Chart(ctx, { ... })`. 
+- **Premium Visualization:** Use a linear gradient for the fill color (from accent blue to transparent). Hide the grid lines and X/Y axes for a cleaner look if possible, or keep them very subtle.
+- Use `tension: 0.4` for smooth curves.
 
 ## 4. Filters & Sorting
 ### 4.1 Filter Listeners
@@ -30,14 +32,14 @@ Write `renderChart(ticker)`.
 - When any dropdown changes, run a `filterBonds()` function.
 - This function filters the main `bonds` array based on the dropdown values, then slices the top 10 from the resulting filtered array, and calls `renderTable(filteredBonds)`.
 
-### 4.2 Empty States
-- If `filterBonds()` returns an empty array, render a row spanning all table columns saying "No bonds match the selected filters."
+### 4.2 Manual Sorting
+- Add click listeners to table headers to allow sorting by YTM or Score manually.
 
 ## 5. Simulated Dynamic Updates
 - Write a function `simulateMarketTicks()`.
 - Use `setInterval(..., 30000)` (every 30 seconds).
 - Inside, update the "Updated at" timestamp.
-- Optionally, subtly increase/decrease the `.priceChange` or `.ytm` of a random bond in the table and re-render that specific cell. Ensure there is no aggressive flashing.
+- **Dynamic Highlights:** Subtly increase/decrease the `.priceChange` or `.ytm` of a random bond in the table. When a value changes, add a CSS class `.flash-update` to the table cell. This class should briefly change the background color (e.g., to a soft gold or blue) and then animate back to transparent.
 
 ## 6. Acceptance Criteria
 - [ ] Clicking different bonds updates the sidebar data AND the small chart dynamically.

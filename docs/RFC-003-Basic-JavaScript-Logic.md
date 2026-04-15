@@ -24,8 +24,10 @@ Write a function `renderTable(bondsArray)`.
 - It should clear the `<tbody>` of your table.
 - Iterate over the `bondsArray` using `forEach` or `map`.
 - By default (as per PRD), slice the array to only display the **Top 10 bonds** (sorted by highest `score` by default).
-- Create `<tr>` elements with `<td>` children mapping to the required columns: `Ticker, Issuer, Type, YTM, Liquidity, Signal, Score`.
-- Append them to the `<tbody>`.
+- Create `<tr>` elements with `<td>` children mapping to the required columns.
+- **Sparkline Column:** Add a `<canvas class="sparkline-canvas" width="100" height="30"></canvas>` to one of the cells.
+- **Score Column:** Render the score inside a `<span>` with a dynamic class or style that changes background color based on the score value (Teal for 85+, Blue for 70-84, Gray for <70).
+- Append rows to the `<tbody>` and immediately call a helper `drawRowSparkline(canvasElement, data)` for each row.
 
 ### 3.4 Initial Detail Panel Render
 Write a function `renderDetailPanel(bond)`.
